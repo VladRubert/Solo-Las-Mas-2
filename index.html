@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Solo Las Más 2 — La Quiniela</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --obsidian: #0A0A0D;
+    --obsidian-2: #12121A;
+    --obsidian-3: #1C1C28;
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --gold-dim: #7A6430;
+    --wine: #8B1A4A;
+    --wine-dark: #5C0F30;
+    --jade: #1A5C45;
+    --jade-light: #27836A;
+    --ivory: #F2ECD9;
+    --ivory-dim: #B8AE96;
+    --text-muted: #6B6458;
+    --radius: 4px;
+    --transition: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--obsidian); color: var(--ivory); font-family: 'Inter', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--obsidian); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+  /* ── ART DÉCO FRAME ── */
+  .deco-frame { position: relative; }
+  .deco-frame::before, .deco-frame::after {
+    content: ''; position: absolute; width: 22px; height: 22px;
+    border-color: var(--gold-dim); border-style: solid; opacity: 0.45;
+    transition: opacity var(--transition), border-color var(--transition); pointer-events: none;
+  }
+  .deco-frame::before { top: 7px; left: 7px; border-width: 1px 0 0 1px; }
+  .deco-frame::after  { bottom: 7px; right: 7px; border-width: 0 1px 1px 0; }
+  .deco-frame:hover::before, .deco-frame:hover::after { opacity: 1; border-color: var(--gold); }
+
+  /* ══ LOGIN ══ */
+  #login-screen {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 2rem 1.5rem; position: relative; overflow: hidden;
+  }
+  .login-bg {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% -10%, rgba(201,168,76,0.12) 0%, transparent 65%),
+      radial-gradient(ellipse 50% 70% at 100% 110%, rgba(139,26,74,0.08) 0%, transparent 55%),
+      radial-gradient(ellipse 40% 40% at 0% 80%, rgba(26,92,69,0.06) 0%, transparent 55%),
+      var(--obsidian);
+    pointer-events: none;
+  }
+  /* Líneas art déco de fondo */
+  .login-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .login-content { position: relative; z-index: 1; width: 100%; max-width: 360px; }
+
+  .login-ornament {
+    text-align: center; margin-bottom: 1.5rem;
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  }
+  .login-crown {
+    font-size: 3.8rem;
+    filter: drop-shadow(0 0 30px rgba(201,168,76,0.6)) drop-shadow(0 0 60px rgba(201,168,76,0.2));
+    animation: float 3.5s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  /* Ornamento SVG art déco */
+  .deco-ornament { width: 180px; opacity: 0.4; }
+
+  .login-title {
+    font-family: 'Cinzel', serif; font-size: clamp(1.5rem, 6vw, 2rem); font-weight: 700;
+    text-align: center; color: var(--gold); letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.1;
+    text-shadow: 0 0 40px rgba(201,168,76,0.3);
+  }
+  .login-subtitle {
+    font-family: 'Playfair Display', serif; font-style: italic; font-size: 0.9rem;
+    text-align: center; color: var(--ivory-dim); margin-top: 0.35rem; margin-bottom: 2rem;
+    letter-spacing: 0.04em;
+  }
+  .login-divider {
+    display: flex; align-items: center; gap: 0.75rem; margin: 1.25rem 0;
+  }
+  .login-divider::before, .login-divider::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+  }
+  .login-divider span { color: var(--gold-dim); font-size: 0.65rem; letter-spacing: 0.25em; font-family: 'Cinzel', serif; }
+  .login-label {
+    display: block; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ivory-dim); margin-bottom: 0.5rem; font-family: 'Cinzel', serif;
+  }
+  .login-input {
+    width: 100%; background: var(--obsidian-2); border: 1px solid var(--gold-dim);
+    border-radius: var(--radius); padding: 0.9rem 1rem; color: var(--ivory);
+    font-family: 'Playfair Display', serif; font-size: 1rem;
+    transition: border-color var(--transition), box-shadow var(--transition); outline: none;
+  }
+  .login-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.12); }
+  .login-input::placeholder { color: var(--text-muted); font-style: italic; }
+  .btn-primary {
+    width: 100%; margin-top: 1.2rem; padding: 0.95rem 1.5rem;
+    background: linear-gradient(135deg, var(--gold-dim) 0%, var(--gold) 50%, var(--gold-dim) 100%);
+    background-size: 200% 100%; background-position: 100% 0;
+    border: none; border-radius: var(--radius); color: var(--obsidian);
+    font-family: 'Cinzel', serif; font-size: 0.82rem; font-weight: 700;
+    letter-spacing: 0.18em; text-transform: uppercase; cursor: pointer;
+    transition: background-position 0.4s ease, transform 0.15s, box-shadow var(--transition);
+  }
+  .btn-primary:hover { background-position: 0% 0; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(201,168,76,0.35); }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* Participantes en login */
+  .login-cast {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem;
+    margin-top: 2rem; padding-top: 1.5rem;
+    border-top: 1px solid rgba(201,168,76,0.1);
+  }
+  .cast-chip {
+    font-size: 0.68rem; padding: 0.3rem 0.65rem;
+    background: rgba(201,168,76,0.06); border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 20px; color: var(--ivory-dim); font-family: 'Inter', sans-serif;
+    white-space: nowrap;
+  }
+
+  /* ══ APP ══ */
+  #app { display: none; flex-direction: column; min-height: 100vh; }
+
+  /* HEADER */
+  .app-header {
+    background: linear-gradient(180deg, rgba(10,10,13,0.99) 0%, rgba(10,10,13,0.94) 100%);
+    border-bottom: 1px solid rgba(201,168,76,0.18);
+    padding: 0.9rem 1.5rem 0;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+  .header-show-name {
+    font-family: 'Cinzel', serif; font-size: clamp(0.7rem, 2.5vw, 0.85rem);
+    color: var(--gold); letter-spacing: 0.18em; text-transform: uppercase;
+  }
+  .header-user { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--ivory-dim); }
+  .header-user-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--jade-light);
+    box-shadow: 0 0 8px rgba(39,131,106,0.7); animation: pulse-dot 2s ease infinite;
+  }
+  @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .header-episode {
+    font-family: 'Playfair Display', serif; font-size: 0.75rem; font-style: italic;
+    color: var(--ivory-dim); text-align: center; margin-bottom: 0.6rem;
+  }
+
+  /* TABS */
+  .tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 1; min-width: 68px; padding: 0.6rem 0.4rem;
+    background: none; border: none; border-bottom: 2px solid transparent;
+    color: var(--text-muted); font-family: 'Cinzel', serif; font-size: 0.58rem;
+    letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+    transition: color var(--transition), border-color var(--transition); white-space: nowrap;
+  }
+  .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .tab-btn:hover:not(.active) { color: var(--ivory-dim); }
+
+  .tab-panel { display: none; padding: 1.5rem; }
+  .tab-panel.active { display: block; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, var(--gold-dim), transparent); }
+
+  /* CATEGORY CARDS */
+  .category-card {
+    background: var(--obsidian-2); border: 1px solid var(--obsidian-3);
+    border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem;
+    position: relative; overflow: hidden; transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  .category-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    opacity: 0; transition: opacity var(--transition);
+  }
+  .cat-lamas::before   { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .cat-doblaje::before { background: linear-gradient(90deg, transparent, var(--jade-light), transparent); }
+  .cat-dragaltar::before { background: linear-gradient(90deg, transparent, var(--wine), transparent); }
+  .cat-secreta::before { background: linear-gradient(90deg, transparent, var(--ivory-dim), transparent); }
+  .category-card:focus-within { border-color: rgba(201,168,76,0.25); box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+  .category-card:focus-within::before { opacity: 1; }
+
+  .cat-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.9rem; }
+  .cat-icon { font-size: 1.7rem; margin-right: 0.8rem; }
+  .cat-info { flex: 1; }
+  .cat-name { font-family: 'Cinzel', serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+  .cat-lamas .cat-name   { color: var(--gold); }
+  .cat-doblaje .cat-name { color: var(--jade-light); }
+  .cat-dragaltar .cat-name { color: var(--wine); }
+  .cat-secreta .cat-name { color: var(--ivory-dim); }
+  .cat-desc { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.2rem; }
+  .cat-points {
+    font-family: 'Cinzel', serif; font-size: 0.68rem; padding: 0.22rem 0.55rem;
+    border-radius: 20px; white-space: nowrap;
+  }
+  .cat-lamas .cat-points   { background: rgba(201,168,76,0.1); color: var(--gold); border: 1px solid rgba(201,168,76,0.28); }
+  .cat-doblaje .cat-points { background: rgba(26,92,69,0.18); color: var(--jade-light); border: 1px solid rgba(39,131,106,0.28); }
+  .cat-dragaltar .cat-points { background: rgba(139,26,74,0.14); color: #C46BA0; border: 1px solid rgba(139,26,74,0.28); }
+
+  /* SELECTS */
+  .drag-select {
+    width: 100%; background: var(--obsidian-3); border: 1px solid rgba(201,168,76,0.14);
+    border-radius: var(--radius); padding: 0.75rem 2.5rem 0.75rem 1rem; color: var(--ivory);
+    font-family: 'Inter', sans-serif; font-size: 0.88rem; cursor: pointer; outline: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A6430' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 1rem center;
+    transition: border-color var(--transition);
+  }
+  .drag-select:focus { border-color: var(--gold-dim); }
+  .drag-select option { background: var(--obsidian-2); }
+
+  /* SECRETA TOGGLE */
+  .secreta-toggle { display: flex; gap: 0.75rem; margin-top: 0.5rem; }
+  .secreta-opt {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    padding: 0.75rem; border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius);
+    cursor: pointer; font-size: 0.83rem; transition: all var(--transition); background: var(--obsidian-3);
+    color: var(--text-muted);
+  }
+  .secreta-opt input { display: none; }
+  .secreta-opt.selected { border-color: var(--ivory-dim); background: rgba(242,236,217,0.07); color: var(--ivory); }
+
+  /* SAVE */
+  .save-btn {
+    width: 100%; padding: 1rem; background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+    border: none; border-radius: var(--radius); color: var(--obsidian);
+    font-family: 'Cinzel', serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.18em;
+    text-transform: uppercase; cursor: pointer; margin-top: 1.5rem;
+    transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .save-btn::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.12) 50%, transparent 70%);
+    transform: translateX(-100%); transition: transform 0.5s;
+  }
+  .save-btn:hover::after { transform: translateX(100%); }
+  .save-btn:hover { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 8px 28px rgba(201,168,76,0.3); }
+  .save-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+  .save-status {
+    text-align: center; font-size: 0.76rem; margin-top: 0.75rem; min-height: 1.2em;
+    font-family: 'Playfair Display', serif; font-style: italic; transition: color 0.3s;
+  }
+  .save-status.success { color: var(--jade-light); }
+  .save-status.error   { color: var(--wine); }
+
+  /* EP SELECTOR */
+  .ep-selector {
+    background: var(--obsidian-2); border: 1px solid rgba(201,168,76,0.14);
+    border-radius: var(--radius); padding: 0.9rem 1.2rem; margin-bottom: 1.5rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .ep-label { font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ivory-dim); }
+  .ep-select {
+    background: var(--obsidian-3); border: 1px solid rgba(201,168,76,0.14);
+    border-radius: var(--radius); padding: 0.4rem 0.7rem; color: var(--gold);
+    font-family: 'Cinzel', serif; font-size: 0.78rem; cursor: pointer; outline: none;
+  }
+  .ep-select option { background: var(--obsidian-2); color: var(--ivory); }
+
+  /* RANKING CARDS */
+  .ranking-card {
+    background: var(--obsidian-2); border: 1px solid var(--obsidian-3); border-radius: var(--radius);
+    padding: 1rem 1.25rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 1rem;
+    animation: slideIn 0.4s ease both; transition: border-color var(--transition);
+  }
+  .ranking-card:hover { border-color: rgba(201,168,76,0.15); }
+  @keyframes slideIn { from{opacity:0;transform:translateX(-14px)} to{opacity:1;transform:translateX(0)} }
+  .rank-pos { font-family: 'Cinzel', serif; font-size: 1.1rem; font-weight: 700; min-width: 2rem; text-align: center; }
+  .rank-1 .rank-pos { color: var(--gold); text-shadow: 0 0 16px rgba(201,168,76,0.5); }
+  .rank-2 .rank-pos { color: var(--ivory-dim); }
+  .rank-3 .rank-pos { color: #CD7F32; }
+  .rank-name { flex: 1; font-size: 0.88rem; font-weight: 500; color: var(--ivory); }
+  .rank-pts { font-family: 'Cinzel', serif; font-size: 0.9rem; color: var(--gold); font-weight: 600; }
+  .rank-pts-label { font-size: 0.62rem; color: var(--text-muted); text-align: right; }
+  .rank-detail { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.3rem; }
+  .rank-badge { font-size: 0.62rem; padding: 0.15rem 0.5rem; border-radius: 20px; font-family: 'Cinzel', serif; letter-spacing: 0.05em; }
+  .badge-lamas    { background: rgba(201,168,76,0.13); color: var(--gold); }
+  .badge-doblaje  { background: rgba(26,92,69,0.18); color: var(--jade-light); }
+  .badge-dragaltar{ background: rgba(139,26,74,0.14); color: #C46BA0; }
+  .badge-secreta  { background: rgba(242,236,217,0.07); color: var(--ivory-dim); }
+
+  /* ADMIN */
+  .admin-panel {
+    background: rgba(139,26,74,0.07); border: 1px solid rgba(139,26,74,0.22);
+    border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.5rem;
+  }
+  .admin-toggle-btn {
+    background: none; border: 1px solid rgba(139,26,74,0.38); color: var(--wine);
+    padding: 0.5rem 1rem; border-radius: var(--radius); font-family: 'Cinzel', serif;
+    font-size: 0.7rem; letter-spacing: 0.1em; cursor: pointer; width: 100%; text-align: center;
+    margin-bottom: 0.75rem; text-transform: uppercase; transition: background var(--transition);
+  }
+  .admin-toggle-btn:hover { background: rgba(139,26,74,0.1); }
+  .admin-fields { display: none; }
+  .admin-fields.open { display: block; }
+  .admin-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+  .admin-row label { font-size: 0.73rem; color: var(--ivory-dim); min-width: 90px; font-family: 'Cinzel', serif; }
+  .admin-row select {
+    flex: 1; background: var(--obsidian-3); border: 1px solid rgba(139,26,74,0.28);
+    border-radius: var(--radius); padding: 0.5rem 0.75rem; color: var(--ivory); font-size: 0.82rem; outline: none;
+  }
+  .admin-reveal-btn {
+    width: 100%; padding: 0.75rem; background: linear-gradient(135deg, var(--wine-dark), var(--wine));
+    border: none; border-radius: var(--radius); color: var(--ivory); font-family: 'Cinzel', serif;
+    font-size: 0.73rem; font-weight: 600; letter-spacing: 0.12em; cursor: pointer;
+    text-transform: uppercase; transition: opacity 0.2s;
+  }
+  .admin-reveal-btn:hover { opacity: 0.88; }
+  .refresh-btn {
+    width: 100%; padding: 0.62rem; background: none;
+    border: 1px solid rgba(201,168,76,0.18); border-radius: var(--radius);
+    color: var(--ivory-dim); font-family: 'Cinzel', serif; font-size: 0.7rem;
+    letter-spacing: 0.1em; cursor: pointer; text-transform: uppercase;
+    transition: all var(--transition); margin-bottom: 1.2rem;
+  }
+  .refresh-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+  /* TEMPORADA */
+  .season-card {
+    background: var(--obsidian-2); border: 1px solid var(--obsidian-3); border-radius: var(--radius);
+    padding: 1rem 1.25rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 1rem;
+    animation: slideIn 0.4s ease both;
+  }
+  .season-precision {
+    background: var(--obsidian-2); border: 1px solid rgba(201,168,76,0.1); border-radius: var(--radius);
+    padding: 1rem 1.25rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 1rem;
+    animation: slideIn 0.4s ease both;
+  }
+  .precision-bar { flex: 1; height: 4px; background: var(--obsidian-3); border-radius: 2px; overflow: hidden; }
+  .precision-fill { height: 100%; background: linear-gradient(90deg, var(--jade), var(--gold)); border-radius: 2px; transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+  .precision-pct { font-family: 'Cinzel', serif; font-size: 0.85rem; color: var(--gold); min-width: 42px; text-align: right; }
+  .bola-letal-label { font-size: 0.6rem; color: var(--text-muted); font-family: 'Cinzel', serif; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.15rem; }
+
+  /* STATS */
+  .stat-block { background: var(--obsidian-2); border: 1px solid var(--obsidian-3); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
+  .stat-title { font-family: 'Cinzel', serif; font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ivory-dim); margin-bottom: 1rem; }
+  .stat-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.7rem; }
+  .stat-drag-name { font-size: 0.78rem; color: var(--ivory); min-width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-bar { flex: 1; height: 5px; background: var(--obsidian-3); border-radius: 3px; overflow: hidden; }
+  .stat-fill { height: 100%; border-radius: 3px; transition: width 1.3s cubic-bezier(0.4,0,0.2,1); }
+  .fill-gold { background: linear-gradient(90deg, var(--gold-dim), var(--gold)); }
+  .fill-jade { background: linear-gradient(90deg, var(--jade), var(--jade-light)); }
+  .fill-wine { background: linear-gradient(90deg, var(--wine-dark), var(--wine)); }
+  .stat-pct { font-family: 'Cinzel', serif; font-size: 0.7rem; color: var(--ivory-dim); min-width: 36px; text-align: right; }
+
+  /* SECRETA STAT */
+  .secreta-stat { display: flex; gap: 1rem; align-items: center; justify-content: center; padding: 0.5rem 0; }
+  .secreta-vote { text-align: center; }
+  .secreta-vote-num { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--gold); line-height: 1; }
+  .secreta-vote-label { font-size: 0.68rem; color: var(--text-muted); font-family: 'Cinzel', serif; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.3rem; }
+  .secreta-divider { width: 1px; height: 54px; background: var(--obsidian-3); }
+
+  /* REVEAL */
+  .reveal-overlay {
+    position: fixed; inset: 0; z-index: 999; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; background: rgba(10,10,13,0.97);
+    opacity: 0; pointer-events: none; transition: opacity 0.4s;
+  }
+  .reveal-overlay.show { opacity: 1; pointer-events: all; }
+  .reveal-rays {
+    position: absolute; inset: 0;
+    background: conic-gradient(
+      from 0deg at 50% 50%,
+      transparent 0deg,rgba(201,168,76,0.05) 10deg,transparent 20deg,
+      transparent 30deg,rgba(201,168,76,0.07) 40deg,transparent 50deg,
+      transparent 60deg,rgba(201,168,76,0.05) 70deg,transparent 80deg,
+      transparent 90deg,rgba(201,168,76,0.07) 100deg,transparent 110deg,
+      transparent 120deg,rgba(201,168,76,0.05) 130deg,transparent 140deg,
+      transparent 150deg,rgba(201,168,76,0.07) 160deg,transparent 170deg,
+      transparent 180deg,rgba(201,168,76,0.05) 190deg,transparent 200deg,
+      transparent 210deg,rgba(201,168,76,0.07) 220deg,transparent 230deg,
+      transparent 240deg,rgba(201,168,76,0.05) 250deg,transparent 260deg,
+      transparent 270deg,rgba(201,168,76,0.07) 280deg,transparent 290deg,
+      transparent 300deg,rgba(201,168,76,0.05) 310deg,transparent 320deg,
+      transparent 330deg,rgba(201,168,76,0.07) 340deg,transparent 360deg
+    );
+    animation: spinRays 14s linear infinite;
+  }
+  @keyframes spinRays { to{transform:rotate(360deg)} }
+  .reveal-card {
+    position: relative; background: var(--obsidian-2); border: 1px solid var(--gold);
+    border-radius: var(--radius); padding: 2.5rem 3rem; text-align: center;
+    transform: scale(0.8); transition: transform 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
+    max-width: 320px; width: 90%; box-shadow: 0 0 80px rgba(201,168,76,0.18), 0 0 160px rgba(201,168,76,0.06);
+  }
+  .reveal-overlay.show .reveal-card { transform: scale(1); }
+  .reveal-category { font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+  .reveal-emoji { font-size: 3.2rem; margin-bottom: 0.75rem; animation: bounceEmoji 0.6s ease 0.3s both; }
+  @keyframes bounceEmoji { 0%{transform:scale(0);opacity:0} 70%{transform:scale(1.25)} 100%{transform:scale(1);opacity:1} }
+  .reveal-name { font-family: 'Playfair Display', serif; font-size: 1.9rem; font-weight: 700; color: var(--ivory); line-height: 1.2; }
+  .reveal-close {
+    margin-top: 2rem; padding: 0.65rem 1.5rem; background: none;
+    border: 1px solid rgba(201,168,76,0.28); border-radius: var(--radius);
+    color: var(--ivory-dim); font-family: 'Cinzel', serif; font-size: 0.7rem;
+    letter-spacing: 0.14em; cursor: pointer; text-transform: uppercase; transition: all var(--transition);
+  }
+  .reveal-close:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* EMPTY / LOADING / TOAST */
+  .empty-state { text-align: center; padding: 3rem 1.5rem; color: var(--text-muted); }
+  .empty-state-icon { font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.45; }
+  .empty-state-text { font-family: 'Playfair Display', serif; font-style: italic; font-size: 0.88rem; }
+  .loading { opacity: 0.55; font-family: 'Playfair Display', serif; font-style: italic; font-size: 0.85rem; text-align: center; padding: 1.5rem; color: var(--ivory-dim); }
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--obsidian-2); border: 1px solid var(--gold-dim); border-radius: var(--radius);
+    padding: 0.75rem 1.5rem; font-size: 0.8rem; color: var(--ivory);
+    font-family: 'Playfair Display', serif; font-style: italic; z-index: 1000;
+    opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* RESULTADOS BOX */
+  .results-box {
+    margin-top: 1.5rem; padding: 1rem 1.2rem;
+    background: var(--obsidian-2); border: 1px solid rgba(201,168,76,0.14); border-radius: var(--radius);
+  }
+  .results-box-title { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 0.75rem; text-transform: uppercase; }
+  .results-box-row { font-size: 0.8rem; margin-bottom: 0.3rem; color: var(--ivory-dim); }
+  .results-box-row strong { color: var(--ivory); }
+
+  @media (max-width: 380px) {
+    .tab-btn { font-size: 0.53rem; padding: 0.5rem 0.25rem; }
+    .cat-icon { font-size: 1.35rem; }
+    .reveal-card { padding: 2rem 1.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-bg"></div>
+  <div class="login-content">
+    <div class="login-ornament">
+      <div class="login-crown">👑</div>
+      <svg class="deco-ornament" viewBox="0 0 180 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="0" y1="12" x2="60" y2="12" stroke="#C9A84C" stroke-width="0.5"/>
+        <polygon points="70,12 75,6 80,12 75,18" stroke="#C9A84C" stroke-width="0.5" fill="none"/>
+        <circle cx="90" cy="12" r="4" stroke="#C9A84C" stroke-width="0.5" fill="none"/>
+        <polygon points="100,12 105,6 110,12 105,18" stroke="#C9A84C" stroke-width="0.5" fill="none"/>
+        <line x1="120" y1="12" x2="180" y2="12" stroke="#C9A84C" stroke-width="0.5"/>
+      </svg>
+    </div>
+
+    <div class="login-title">Solo Las Más 2</div>
+    <div class="login-subtitle">La Quiniela Oficial · Temporada 2</div>
+
+    <div class="login-divider"><span>✦ ✦ ✦</span></div>
+
+    <label class="login-label" for="nameInput">Tu nombre de guerra</label>
+    <input class="login-input" id="nameInput" type="text" placeholder="ej. La Reina de las Predicciones" maxlength="28" autocomplete="off" autocorrect="off">
+    <button class="btn-primary" onclick="doLogin()">Entrar a la pasarela →</button>
+
+    <div class="login-cast" id="loginCast"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header class="app-header">
+    <div class="header-top">
+      <div class="header-show-name">Solo Las Más 2</div>
+      <div class="header-user">
+        <div class="header-user-dot"></div>
+        <span id="headerUserName"></span>
+      </div>
+    </div>
+    <div class="header-episode" id="headerEpisode">Capítulo 1</div>
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="switchTab('predicciones')">👑 Predecir</button>
+      <button class="tab-btn" onclick="switchTab('ranking')">🏆 Esta Noche</button>
+      <button class="tab-btn" onclick="switchTab('temporada')">👠 Temporada</button>
+      <button class="tab-btn" onclick="switchTab('stats')">📊 Stats</button>
+    </nav>
+  </header>
+
+  <!-- TAB PREDICCIONES -->
+  <div class="tab-panel active" id="tab-predicciones">
+    <div class="ep-selector">
+      <div class="ep-label">Capítulo activo</div>
+      <select class="ep-select" id="epSelect" onchange="onEpisodeChange()">
+        <option value="ep1">Capítulo 1</option>
+        <option value="ep2">Capítulo 2</option>
+        <option value="ep3">Capítulo 3</option>
+        <option value="ep4">Capítulo 4</option>
+        <option value="ep5">Capítulo 5</option>
+        <option value="ep6">Capítulo 6</option>
+        <option value="ep7">Capítulo 7</option>
+        <option value="ep8">Capítulo 8</option>
+        <option value="ep9">Capítulo 9</option>
+        <option value="ep10">Capítulo 10</option>
+      </select>
+    </div>
+
+    <div class="section-title">Tus predicciones</div>
+
+    <div class="category-card cat-lamas deco-frame">
+      <div class="cat-header">
+        <span class="cat-icon">👑</span>
+        <div class="cat-info">
+          <div class="cat-name">La Más</div>
+          <div class="cat-desc">¿Quién gana el capítulo?</div>
+        </div>
+        <div class="cat-points">+5 pts</div>
+      </div>
+      <select class="drag-select" id="sel-lamas"><option value="">— Selecciona —</option></select>
+    </div>
+
+    <div class="category-card cat-doblaje deco-frame">
+      <div class="cat-header">
+        <span class="cat-icon">🎤</span>
+        <div class="cat-info">
+          <div class="cat-name">Asesina de Doblaje</div>
+          <div class="cat-desc">¿Quién gana el duelo de doblaje?</div>
+        </div>
+        <div class="cat-points">+3 pts</div>
+      </div>
+      <select class="drag-select" id="sel-doblaje"><option value="">— Selecciona —</option></select>
+    </div>
+
+    <div class="category-card cat-dragaltar deco-frame">
+      <div class="cat-header">
+        <span class="cat-icon">🕯️</span>
+        <div class="cat-info">
+          <div class="cat-name">Al Dragaltar</div>
+          <div class="cat-desc">¿Quién va al altar esta noche?</div>
+        </div>
+        <div class="cat-points">+5 pts</div>
+      </div>
+      <select class="drag-select" id="sel-dragaltar"><option value="">— Selecciona —</option></select>
+    </div>
+
+    <div class="category-card cat-secreta deco-frame" id="secretaCard">
+      <div class="cat-header">
+        <span class="cat-icon">👁️</span>
+        <div class="cat-info">
+          <div class="cat-name">La Secreta de las Secretas</div>
+          <div class="cat-desc">¿Existe? Solo se vota una vez · +5 pts</div>
+        </div>
+      </div>
+      <div class="secreta-toggle">
+        <label class="secreta-opt" id="opt-si">
+          <input type="radio" name="secreta" value="si" onchange="onSecretaChange(this)">
+          <span>✨ Sí existe</span>
+        </label>
+        <label class="secreta-opt" id="opt-no">
+          <input type="radio" name="secreta" value="no" onchange="onSecretaChange(this)">
+          <span>🚫 No existe</span>
+        </label>
+      </div>
+    </div>
+
+    <button class="save-btn" id="saveBtn" onclick="savePrediction()">💾 Guardar predicción</button>
+    <div class="save-status" id="saveStatus"></div>
+  </div>
+
+  <!-- TAB RANKING -->
+  <div class="tab-panel" id="tab-ranking">
+    <div class="admin-panel">
+      <button class="admin-toggle-btn" onclick="toggleAdmin()">⚙️ Revelar resultados del episodio</button>
+      <div class="admin-fields" id="adminFields">
+        <div class="admin-row">
+          <label>La Más</label>
+          <select id="res-lamas" class="drag-select"><option value="">—</option></select>
+        </div>
+        <div class="admin-row">
+          <label>Asesina</label>
+          <select id="res-doblaje" class="drag-select"><option value="">—</option></select>
+        </div>
+        <div class="admin-row">
+          <label>Dragaltar</label>
+          <select id="res-dragaltar" class="drag-select"><option value="">—</option></select>
+        </div>
+        <div class="admin-row" id="secretaResRow">
+          <label>¿Hubo Secreta?</label>
+          <select id="res-secreta" class="drag-select">
+            <option value="">—</option>
+            <option value="si">Sí</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+        <div style="margin-bottom:0.75rem">
+          <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:0.5rem;font-family:Cinzel,serif;letter-spacing:0.1em;text-transform:uppercase">Capítulo a revelar</div>
+          <select class="drag-select" id="res-ep">
+            <option value="ep1">Capítulo 1</option>
+            <option value="ep2">Capítulo 2</option>
+            <option value="ep3">Capítulo 3</option>
+            <option value="ep4">Capítulo 4</option>
+            <option value="ep5">Capítulo 5</option>
+            <option value="ep6">Capítulo 6</option>
+            <option value="ep7">Capítulo 7</option>
+            <option value="ep8">Capítulo 8</option>
+            <option value="ep9">Capítulo 9</option>
+            <option value="ep10">Capítulo 10</option>
+          </select>
+        </div>
+        <button class="admin-reveal-btn" onclick="revealResults()">🕯️ Revelar y calcular puntos</button>
+      </div>
+    </div>
+
+    <div class="section-title" id="rankEpLabel">Ranking — Capítulo 1</div>
+    <button class="refresh-btn" onclick="loadEpisodeRanking()">↻ Actualizar ranking</button>
+    <div id="episodeRankingContainer"><div class="loading">Cargando el ranking…</div></div>
+  </div>
+
+  <!-- TAB TEMPORADA -->
+  <div class="tab-panel" id="tab-temporada">
+    <div class="section-title">🔮 La Bola de Letal</div>
+    <div style="font-size:0.73rem;color:var(--text-muted);margin-bottom:1.2rem;font-family:Playfair Display,serif;font-style:italic">Precisión acumulada en toda la temporada</div>
+    <div id="bolaLetalContainer"><div class="loading">Calculando…</div></div>
+
+    <div class="section-title" style="margin-top:1.75rem">👠 Salón de las Más</div>
+    <div style="font-size:0.73rem;color:var(--text-muted);margin-bottom:1.2rem;font-family:Playfair Display,serif;font-style:italic">Puntos totales de la temporada</div>
+    <div id="seasonRankingContainer"><div class="loading">Cargando…</div></div>
+
+    <button class="refresh-btn" style="margin-top:1rem" onclick="loadSeasonRanking()">↻ Actualizar temporada</button>
+  </div>
+
+  <!-- TAB STATS -->
+  <div class="tab-panel" id="tab-stats">
+    <div class="stat-block">
+      <div class="stat-title">👑 Más predicha como La Más</div>
+      <div id="statLaMas"><div class="loading">Calculando…</div></div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-title">🎤 Más predicha como Asesina de Doblaje</div>
+      <div id="statDoblaje"><div class="loading">Calculando…</div></div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-title">🕯️ Más enviada al Dragaltar</div>
+      <div id="statDragaltar"><div class="loading">Calculando…</div></div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-title">👁️ Teoría de La Secreta</div>
+      <div id="statSecreta"><div class="loading">Calculando…</div></div>
+    </div>
+    <button class="refresh-btn" onclick="loadStats()">↻ Actualizar estadísticas</button>
+  </div>
+</div>
+
+<!-- REVEAL OVERLAY -->
+<div class="reveal-overlay" id="revealOverlay">
+  <div class="reveal-rays"></div>
+  <div class="reveal-card deco-frame">
+    <div class="reveal-category" id="revealCategory"></div>
+    <div class="reveal-emoji" id="revealEmoji"></div>
+    <div class="reveal-name" id="revealName"></div>
+    <button class="reveal-close" onclick="closeReveal()">✦ Continuar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- FIREBASE -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCYVe3p6LLLrw6SwKu2pFywWuNMplsrQV4",
+    authDomain: "eurovision-2026-1s.firebaseapp.com",
+    databaseURL: "https://eurovision-2026-1s-default-rtdb.firebaseio.com",
+    projectId: "eurovision-2026-1s",
+    storageBucket: "eurovision-2026-1s.firebasestorage.app",
+    messagingSenderId: "337902222095",
+    appId: "1:337902222095:web:8eb1d4120af764a52fdc7a"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  window._db = db; window._ref = ref; window._set = set; window._get = get;
+  window._firebaseReady = true;
+  document.dispatchEvent(new Event('firebaseReady'));
+</script>
+
+<script>
+const DRAGS = [
+  { id:"peke",         name:"Peke Balderas",     emoji:"💋" },
+  { id:"regina",       name:"Regina Bronx",       emoji:"🦂" },
+  { id:"raga",         name:"Miss Raga Diamante", emoji:"💎" },
+  { id:"hiddenmistake",name:"Hidden Mistake",     emoji:"🎭" },
+  { id:"kyliezz",      name:"La Kyliezz",         emoji:"✨" },
+  { id:"deseos",       name:"Deseos Fab",         emoji:"🌹" },
+  { id:"juana",        name:"Juana Guadalupe",    emoji:"🕯️" },
+  { id:"lupita",       name:"Lupita Kushh",       emoji:"🌵" },
+  { id:"mista",        name:"Mista Boo",          emoji:"👻" },
+];
+
+let currentUser = '', currentEp = 'ep1', secretaVoted = false;
+
+document.addEventListener('DOMContentLoaded', () => {
+  populateSelects();
+  buildLoginCast();
+  document.getElementById('nameInput').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+});
+
+function populateSelects() {
+  ['sel-lamas','sel-doblaje','sel-dragaltar','res-lamas','res-doblaje','res-dragaltar'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    DRAGS.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d.id;
+      opt.textContent = `${d.emoji} ${d.name}`;
+      el.appendChild(opt);
+    });
+  });
+}
+
+function buildLoginCast() {
+  const el = document.getElementById('loginCast');
+  DRAGS.forEach(d => {
+    const chip = document.createElement('div');
+    chip.className = 'cast-chip';
+    chip.textContent = `${d.emoji} ${d.name}`;
+    el.appendChild(chip);
+  });
+  // Secreta
+  const s = document.createElement('div');
+  s.className = 'cast-chip';
+  s.style.cssText = 'border-color:rgba(242,236,217,0.2);color:var(--ivory-dim);font-style:italic';
+  s.textContent = '👁️ La Secreta de las Secretas';
+  el.appendChild(s);
+}
+
+window.doLogin = function() {
+  const name = document.getElementById('nameInput').value.trim();
+  if (!name) { showToast('Escribe tu nombre primero 👀'); return; }
+  currentUser = name;
+  document.getElementById('headerUserName').textContent = name;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.cssText = 'display:flex;flex-direction:column';
+  loadUserPrediction(currentEp);
+  checkSecretaVoted();
+};
+
+window.switchTab = function(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  const map = {predicciones:0,ranking:1,temporada:2,stats:3};
+  if (map[tab]!==undefined) document.querySelectorAll('.tab-btn')[map[tab]].classList.add('active');
+  if (tab==='ranking')   loadEpisodeRanking();
+  if (tab==='temporada') loadSeasonRanking();
+  if (tab==='stats')     loadStats();
+};
+
+window.onEpisodeChange = function() {
+  currentEp = document.getElementById('epSelect').value;
+  const n = currentEp.replace('ep','');
+  document.getElementById('headerEpisode').textContent = `Capítulo ${n}`;
+  document.getElementById('rankEpLabel').textContent   = `Ranking — Capítulo ${n}`;
+  document.getElementById('secretaCard').style.display    = currentEp==='ep1' ? 'block' : 'none';
+  document.getElementById('secretaResRow').style.display  = currentEp==='ep1' ? 'flex'  : 'none';
+  resetSelects();
+  loadUserPrediction(currentEp);
+};
+
+function resetSelects() {
+  ['sel-lamas','sel-doblaje','sel-dragaltar'].forEach(id => { document.getElementById(id).value = ''; });
+  document.querySelectorAll('input[name="secreta"]').forEach(r => r.checked = false);
+  document.querySelectorAll('.secreta-opt').forEach(o => o.classList.remove('selected'));
+}
+
+window.onSecretaChange = function(radio) {
+  document.querySelectorAll('.secreta-opt').forEach(o => o.classList.remove('selected'));
+  radio.closest('.secreta-opt').classList.add('selected');
+};
+
+async function checkSecretaVoted() {
+  if (!window._firebaseReady) return;
+  try {
+    const snap = await window._get(window._ref(window._db, `predictions/${san(currentUser)}/ep1/secreta`));
+    if (snap.exists()) {
+      secretaVoted = true;
+      const val = snap.val();
+      const opt = document.getElementById(val==='si' ? 'opt-si' : 'opt-no');
+      if (opt) { opt.classList.add('selected'); const r = opt.querySelector('input'); if(r) r.checked=true; }
+      document.getElementById('secretaCard').style.opacity = '0.6';
+    }
+  } catch(e) {}
+}
+
+async function loadUserPrediction(ep) {
+  if (!window._firebaseReady || !currentUser) return;
+  try {
+    const snap = await window._get(window._ref(window._db, `predictions/${san(currentUser)}/${ep}`));
+    if (snap.exists()) {
+      const d = snap.val();
+      if (d.lamas)    document.getElementById('sel-lamas').value    = d.lamas;
+      if (d.doblaje)  document.getElementById('sel-doblaje').value  = d.doblaje;
+      if (d.dragaltar)document.getElementById('sel-dragaltar').value= d.dragaltar;
+      if (ep==='ep1' && d.secreta) {
+        const opt = document.getElementById(d.secreta==='si' ? 'opt-si' : 'opt-no');
+        if (opt) { opt.classList.add('selected'); const r=opt.querySelector('input'); if(r) r.checked=true; }
+      }
+      showStatus('Predicciones anteriores cargadas ✓','success');
+    }
+  } catch(e) { console.error(e); }
+}
+
+window.savePrediction = async function() {
+  if (!window._firebaseReady) { showToast('Conectando con Firebase…'); return; }
+  const lamas    = document.getElementById('sel-lamas').value;
+  const doblaje  = document.getElementById('sel-doblaje').value;
+  const dragaltar= document.getElementById('sel-dragaltar').value;
+  const secretaEl= document.querySelector('input[name="secreta"]:checked');
+  if (!lamas || !doblaje || !dragaltar) { showToast('Completa las tres predicciones 👑🎤🕯️'); return; }
+  if (currentEp==='ep1' && !secretaEl && !secretaVoted) { showToast('¿Habrá Secreta? Vota 👁️'); return; }
+
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  const data = { lamas, doblaje, dragaltar, savedAt: Date.now() };
+  if (currentEp==='ep1' && secretaEl) data.secreta = secretaEl.value;
+  try {
+    await window._set(window._ref(window._db, `predictions/${san(currentUser)}/${currentEp}`), data);
+    await window._set(window._ref(window._db, `users/${san(currentUser)}`), { name: currentUser, lastSeen: Date.now() });
+    showStatus('¡Predicción guardada! 👑','success');
+    showToast('Guardado en la nube ✓');
+  } catch(e) { showStatus('Error al guardar.','error'); showToast('Error: '+e.message); }
+  btn.disabled = false; btn.textContent = '💾 Guardar predicción';
+};
+
+window.toggleAdmin = function() { document.getElementById('adminFields').classList.toggle('open'); };
+
+window.revealResults = async function() {
+  if (!window._firebaseReady) return;
+  const ep       = document.getElementById('res-ep').value;
+  const lamas    = document.getElementById('res-lamas').value;
+  const doblaje  = document.getElementById('res-doblaje').value;
+  const dragaltar= document.getElementById('res-dragaltar').value;
+  const secreta  = document.getElementById('res-secreta').value;
+  if (!lamas || !doblaje || !dragaltar) { showToast('Completa los tres resultados'); return; }
+  const results = { lamas, doblaje, dragaltar, revealedAt: Date.now() };
+  if (ep==='ep1' && secreta) results.secreta = secreta;
+  try {
+    await window._set(window._ref(window._db, `results/${ep}`), results);
+    await calculateAndStorePoints(ep, results);
+    showRevealSequence(ep, results);
+  } catch(e) { showToast('Error: '+e.message); }
+};
+
+async function calculateAndStorePoints(ep, results) {
+  try {
+    const snap = await window._get(window._ref(window._db, 'predictions'));
+    if (!snap.exists()) return;
+    const preds = snap.val();
+    for (const uid of Object.keys(preds)) {
+      const p = preds[uid][ep];
+      if (!p) continue;
+      let pts = 0, bd = {};
+      if (p.lamas    === results.lamas)    { pts+=5; bd.lamas=5; }
+      if (p.doblaje  === results.doblaje)  { pts+=3; bd.doblaje=3; }
+      if (p.dragaltar=== results.dragaltar){ pts+=5; bd.dragaltar=5; }
+      if (ep==='ep1' && p.secreta && results.secreta && p.secreta===results.secreta) { pts+=5; bd.secreta=5; }
+      // Resolver nombre del usuario
+      const uSnap = await window._get(window._ref(window._db, `users/${uid}`));
+      const uName = uSnap.exists() ? uSnap.val().name : uid;
+      await window._set(window._ref(window._db, `scores/${ep}/${uid}`), { points:pts, breakdown:bd, userName:uName });
+    }
+    await recalcTotals();
+    showToast('¡Puntos calculados! 🏆');
+    loadEpisodeRanking();
+  } catch(e) { console.error(e); }
+}
+
+async function recalcTotals() {
+  try {
+    const scoresSnap = await window._get(window._ref(window._db, 'scores'));
+    if (!scoresSnap.exists()) return;
+    const scores = scoresSnap.val();
+    const totals = {}, correct = {}, possible = {};
+    for (const ep of Object.keys(scores)) {
+      const epRes = await window._get(window._ref(window._db, `results/${ep}`));
+      const maxPts = epRes.exists() ? (ep==='ep1' ? 4 : 3) : 0;
+      for (const uid of Object.keys(scores[ep])) {
+        if (!totals[uid]) { totals[uid]=0; correct[uid]=0; possible[uid]=0; }
+        totals[uid]  += scores[ep][uid].points || 0;
+        correct[uid] += Object.keys(scores[ep][uid].breakdown||{}).length;
+        possible[uid]+= maxPts;
+      }
+    }
+    const usersSnap = await window._get(window._ref(window._db, 'users'));
+    const uNames = usersSnap.exists() ? usersSnap.val() : {};
+    for (const uid of Object.keys(totals)) {
+      const precision = possible[uid]>0 ? Math.round((correct[uid]/possible[uid])*100) : 0;
+      await window._set(window._ref(window._db, `totals/${uid}`), {
+        points: totals[uid], precision, userName: uNames[uid]?.name || uid
+      });
+    }
+  } catch(e) { console.error(e); }
+}
+
+window.loadEpisodeRanking = async function() {
+  if (!window._firebaseReady) return;
+  const ep = document.getElementById('res-ep').value || currentEp;
+  const container = document.getElementById('episodeRankingContainer');
+  container.innerHTML = '<div class="loading">Cargando…</div>';
+  try {
+    const [scSnap, resSnap] = await Promise.all([
+      window._get(window._ref(window._db, `scores/${ep}`)),
+      window._get(window._ref(window._db, `results/${ep}`))
+    ]);
+    if (!scSnap.exists()) {
+      container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🕯️</div><div class="empty-state-text">No hay resultados revelados para este capítulo.</div></div>';
+      return;
+    }
+    const scores  = scSnap.val();
+    const results = resSnap.exists() ? resSnap.val() : {};
+    const sorted  = Object.entries(scores).map(([uid,d])=>({uid,...d})).sort((a,b)=>b.points-a.points);
+    container.innerHTML = '';
+    sorted.forEach((entry,i) => {
+      const pos = i+1;
+      const posLabel = pos===1?'🥇':pos===2?'🥈':pos===3?'🥉':`${pos}`;
+      const bd = entry.breakdown||{};
+      const badges = [
+        bd.lamas     ? `<span class="rank-badge badge-lamas">+5 La Más</span>` : '',
+        bd.doblaje   ? `<span class="rank-badge badge-doblaje">+3 Asesina</span>` : '',
+        bd.dragaltar ? `<span class="rank-badge badge-dragaltar">+5 Dragaltar</span>` : '',
+        bd.secreta   ? `<span class="rank-badge badge-secreta">+5 Secreta</span>` : '',
+      ].join('');
+      const card = document.createElement('div');
+      card.className = `ranking-card ${pos<=3?`rank-${pos}`:''}`;
+      card.style.animationDelay = `${i*0.06}s`;
+      card.innerHTML = `
+        <div class="rank-pos">${posLabel}</div>
+        <div style="flex:1">
+          <div class="rank-name">${esc(entry.userName||entry.uid)}</div>
+          <div class="rank-detail">${badges||'<span style="font-size:0.65rem;color:var(--text-muted)">Sin aciertos esta noche</span>'}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="rank-pts">${entry.points}</div>
+          <div class="rank-pts-label">pts</div>
+        </div>`;
+      container.appendChild(card);
+    });
+    if (results.lamas) {
+      const d = document.createElement('div');
+      d.className = 'results-box';
+      const lD = DRAGS.find(x=>x.id===results.lamas);
+      const doD= DRAGS.find(x=>x.id===results.doblaje);
+      const drD= DRAGS.find(x=>x.id===results.dragaltar);
+      d.innerHTML = `
+        <div class="results-box-title">Resultados del capítulo</div>
+        <div class="results-box-row">👑 La Más: <strong>${lD?lD.emoji+' '+lD.name:results.lamas}</strong></div>
+        <div class="results-box-row">🎤 Asesina de Doblaje: <strong>${doD?doD.emoji+' '+doD.name:results.doblaje}</strong></div>
+        <div class="results-box-row">🕯️ Dragaltar: <strong>${drD?drD.emoji+' '+drD.name:results.dragaltar}</strong></div>
+        ${results.secreta?`<div class="results-box-row">👁️ La Secreta: <strong>${results.secreta==='si'?'Sí existió':'No existió'}</strong></div>`:''}`;
+      container.appendChild(d);
+    }
+  } catch(e) { container.innerHTML = `<div class="empty-state"><div class="empty-state-text">Error: ${e.message}</div></div>`; }
+};
+
+window.loadSeasonRanking = async function() {
+  if (!window._firebaseReady) return;
+  const bC = document.getElementById('bolaLetalContainer');
+  const sC = document.getElementById('seasonRankingContainer');
+  bC.innerHTML = '<div class="loading">Calculando…</div>';
+  sC.innerHTML = '<div class="loading">Cargando…</div>';
+  try {
+    const snap = await window._get(window._ref(window._db, 'totals'));
+    if (!snap.exists()) {
+      bC.innerHTML = '<div class="empty-state"><div class="empty-state-text">Aún no hay capítulos revelados.</div></div>';
+      sC.innerHTML = ''; return;
+    }
+    const totals = snap.val();
+    const sorted = Object.entries(totals).map(([uid,d])=>({uid,...d})).sort((a,b)=>b.points-a.points);
+    // Bola de Letal
+    bC.innerHTML = '';
+    [...sorted].sort((a,b)=>b.precision-a.precision).forEach((entry,i)=>{
+      const card = document.createElement('div');
+      card.className = 'season-precision'; card.style.animationDelay=`${i*0.06}s`;
+      card.innerHTML = `
+        <div style="min-width:120px">
+          <div style="font-size:0.85rem;font-weight:500">${esc(entry.userName||entry.uid)}</div>
+          <div class="bola-letal-label">🔮 Precisión</div>
+        </div>
+        <div class="precision-bar"><div class="precision-fill" style="width:${entry.precision||0}%"></div></div>
+        <div class="precision-pct">${entry.precision||0}%</div>`;
+      bC.appendChild(card);
+    });
+    // Salón
+    sC.innerHTML = '';
+    sorted.forEach((entry,i)=>{
+      const pos=i+1, posLabel=pos===1?'🥇':pos===2?'🥈':pos===3?'🥉':`${pos}`;
+      const card = document.createElement('div');
+      card.className=`season-card ${pos<=3?`rank-${pos}`:''}`;card.style.animationDelay=`${i*0.06}s`;
+      card.innerHTML=`
+        <div class="rank-pos">${posLabel}</div>
+        <div class="rank-name">${esc(entry.userName||entry.uid)}</div>
+        <div style="text-align:right">
+          <div class="rank-pts">${entry.points}</div>
+          <div class="rank-pts-label">pts totales</div>
+        </div>`;
+      sC.appendChild(card);
+    });
+  } catch(e) { bC.innerHTML=`<div class="empty-state"><div class="empty-state-text">Error: ${e.message}</div></div>`; }
+};
+
+window.loadStats = async function() {
+  if (!window._firebaseReady) return;
+  const empty = '<div style="font-size:0.78rem;color:var(--text-muted);font-family:Playfair Display,serif;font-style:italic">Sin datos aún.</div>';
+  try {
+    const snap = await window._get(window._ref(window._db, 'predictions'));
+    if (!snap.exists()) {
+      ['statLaMas','statDoblaje','statDragaltar','statSecreta'].forEach(id=>{ document.getElementById(id).innerHTML=empty; });
+      return;
+    }
+    const preds = snap.val();
+    const counts = { lamas:{}, doblaje:{}, dragaltar:{}, secreta:{si:0,no:0} };
+    const totals = { lamas:0, doblaje:0, dragaltar:0 };
+    for (const uid of Object.keys(preds)) {
+      for (const ep of Object.keys(preds[uid])) {
+        const p = preds[uid][ep];
+        if (p.lamas)    { counts.lamas[p.lamas]       = (counts.lamas[p.lamas]||0)+1;       totals.lamas++; }
+        if (p.doblaje)  { counts.doblaje[p.doblaje]   = (counts.doblaje[p.doblaje]||0)+1;   totals.doblaje++; }
+        if (p.dragaltar){ counts.dragaltar[p.dragaltar]=(counts.dragaltar[p.dragaltar]||0)+1;totals.dragaltar++; }
+        if (p.secreta)  { counts.secreta[p.secreta]   = (counts.secreta[p.secreta]||0)+1; }
+      }
+    }
+    renderBars('statLaMas',   counts.lamas,    totals.lamas,    'fill-gold');
+    renderBars('statDoblaje', counts.doblaje,  totals.doblaje,  'fill-jade');
+    renderBars('statDragaltar',counts.dragaltar,totals.dragaltar,'fill-wine');
+    renderSecreta(counts.secreta);
+  } catch(e) { console.error(e); }
+};
+
+function renderBars(id, counts, total, cls) {
+  const el = document.getElementById(id); el.innerHTML='';
+  if (!total) { el.innerHTML='<div style="font-size:0.78rem;color:var(--text-muted);font-family:Playfair Display,serif;font-style:italic">Sin predicciones aún.</div>'; return; }
+  Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([did,cnt])=>{
+    const d = DRAGS.find(x=>x.id===did); if(!d) return;
+    const pct = Math.round((cnt/total)*100);
+    const row = document.createElement('div'); row.className='stat-row';
+    row.innerHTML=`
+      <div class="stat-drag-name">${d.emoji} ${d.name}</div>
+      <div class="stat-bar"><div class="stat-fill ${cls}" style="width:${pct}%"></div></div>
+      <div class="stat-pct">${pct}%</div>`;
+    el.appendChild(row);
+  });
+}
+
+function renderSecreta(counts) {
+  const total = (counts.si||0)+(counts.no||0);
+  document.getElementById('statSecreta').innerHTML=`
+    <div class="secreta-stat">
+      <div class="secreta-vote"><div class="secreta-vote-num">${counts.si||0}</div><div class="secreta-vote-label">✨ Sí existe</div></div>
+      <div class="secreta-divider"></div>
+      <div class="secreta-vote"><div class="secreta-vote-num">${counts.no||0}</div><div class="secreta-vote-label">🚫 No existe</div></div>
+    </div>
+    ${total?`<div style="text-align:center;font-size:0.7rem;color:var(--text-muted);margin-top:0.5rem;font-family:Playfair Display,serif;font-style:italic">${total} voto${total!==1?'s':''} emitido${total!==1?'s':''}</div>`:''}`;
+}
+
+function showRevealSequence(ep, results) {
+  const seq = [
+    { cat:'🎤 Asesina de Doblaje', drag: DRAGS.find(d=>d.id===results.doblaje) },
+    { cat:'👑 La Más',             drag: DRAGS.find(d=>d.id===results.lamas) },
+    { cat:'🕯️ Al Dragaltar',       drag: DRAGS.find(d=>d.id===results.dragaltar) },
+  ];
+  if (ep==='ep1' && results.secreta) seq.push({ cat:'👁️ La Secreta', drag:null, sv:results.secreta });
+  let idx=0;
+  function next() {
+    if (idx>=seq.length) return;
+    const item=seq[idx++];
+    document.getElementById('revealCategory').textContent = item.cat;
+    if (item.drag) {
+      document.getElementById('revealEmoji').textContent = item.drag.emoji;
+      document.getElementById('revealName').textContent  = item.drag.name;
+    } else {
+      document.getElementById('revealEmoji').textContent = item.sv==='si'?'✨':'🚫';
+      document.getElementById('revealName').textContent  = item.sv==='si'?'¡Sí existe!':'No existe';
+    }
+    document.getElementById('revealOverlay').classList.add('show');
+    document.getElementById('revealOverlay').onclick = e => {
+      if (e.target.classList.contains('reveal-close')||e.target===document.getElementById('revealOverlay')) {
+        document.getElementById('revealOverlay').classList.remove('show');
+        setTimeout(()=>{ if(idx<seq.length) next(); }, 400);
+      }
+    };
+  }
+  next();
+}
+
+window.closeReveal = function() { document.getElementById('revealOverlay').classList.remove('show'); };
+
+// Animación de barras al abrir stats
+new MutationObserver(()=>{
+  document.querySelectorAll('.stat-fill,.precision-fill').forEach(el=>{
+    const w=el.style.width; el.style.width='0%'; setTimeout(()=>{ el.style.width=w; },80);
+  });
+}).observe(document.getElementById('tab-stats'),{attributes:true,attributeFilter:['class']});
+
+function san(s) { return s.replace(/[.#$\[\]/]/g,'_').slice(0,40); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function showStatus(m,t) { const el=document.getElementById('saveStatus'); el.textContent=m; el.className=`save-status ${t}`; }
+function showToast(m) { const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
+</script>
+</body>
+</html>
